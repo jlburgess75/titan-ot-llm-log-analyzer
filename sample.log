@@ -1,0 +1,2 @@
+2026-02-19T16:20:01Z modbus src=192.168.10.50 dst=192.168.10.21 fc=06 addr=40010 value=0001
+2026-02-19T16:20:05Z ssh failed login from 192.168.10.50 user=admin
