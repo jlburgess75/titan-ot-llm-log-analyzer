@@ -1,0 +1,5 @@
+id,ts,asset,point,quality,value
+p1,2026-12-06T12:00:00Z,synthetic-pump,speed,good,20
+p2,2026-12-06T12:00:05Z,synthetic-pump,speed,good,30
+p3,2026-12-06T12:00:45Z,synthetic-pump,speed,good,30
+p4,2026-12-06T12:00:50Z,synthetic-pump,speed,bad,30
