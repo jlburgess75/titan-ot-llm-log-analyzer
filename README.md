@@ -1,4 +1,4 @@
-# TITAN Industrial Intelligence Platform — v0.6.0
+# TITAN Industrial Intelligence Platform — v1.0 release candidate (offline scope)
 Owner: Jerald L. Burgess | Titan Tech Solutions
 
 An offline industrial diagnostic software prototype. Deterministic evidence is the source of truth; AI commentary is optional and never changes evidence. No live PLC, BACnet, Ignition, Splunk, or serial connection, and no automatic equipment control.
@@ -42,6 +42,20 @@ Each run writes report.json, dashboard.html, summary.txt, llm_prompt.txt, comple
 Original [Modbus RTU Write Detection Lab](https://github.com/jlburgess75/ot-ics-modbus-rtu-write-detection-lab) uses `index=main modbus_rtu_write fc=6 | where reg=5`. A register-5 flag is independent of change verification and authorization. T0855 and T0831 are potential ATT&CK ICS contexts, not automatic technique attribution. Approved maintenance may trigger the rule; unobserved writes and other functions/registers can escape it. Review source coverage, timestamps, work orders and asset history. No automatic containment or control actions.
 
 ## Validation
-Original 22 deterministic tests were rerun locally with matching source/test blob hashes and passed. New adapter, case, dashboard and mocked AI tests are added; GitHub Actions is configured for Windows/Linux and Python 3.11/3.13. New tests and CI outcomes must be independently observed before claiming a pass. Synthetic replay is not a live attack. See docs/validation.md for historical v0.1 evidence and docs/platform.md for remaining gates.
+Original 22 deterministic tests were rerun locally with matching source/test blob hashes and passed. New adapter, case, dashboard and mocked AI tests are added; GitHub Actions is configured for Windows/Linux and Python 3.11/3.13. The v0.6 workflow passed on all four matrix jobs; release-candidate verification is separate. Synthetic replay is not a live attack. See docs/validation.md for historical v0.1 evidence and docs/platform.md for remaining gates.
 
 Related portfolio: [OT SOC](https://github.com/jlburgess75/ot-ics-soc-detection-lab), [SOC](https://github.com/jlburgess75/soc-detection-lab), [Linux detection](https://github.com/jlburgess75/cysa-linux-attack-chain-splunk).
+
+## Continuous offline monitoring (v0.7–v1.0 RC)
+Run a single worker with a dedicated inbox and output directory. Publish complete, immutable normalized JSONL batches by atomic rename; do not split a Modbus baseline/write/readback sequence across files. No live equipment access. Example in PowerShell:
+```powershell
+New-Item -ItemType Directory -Force local-data/inbox
+Copy-Item synthetic_events.jsonl local-data/inbox/demo.jsonl
+py -3 monitor.py --inbox local-data/inbox --out runs/monitor --approvals synthetic_approvals.json
+```
+In a second PowerShell window:
+```powershell
+py -3 monitor.py --check runs/monitor/heartbeat.json
+py -3 acceptance.py --events 100000
+```
+Heartbeat defaults to a 30-second polling delay, 90-second freshness threshold; slow processing can extend the interval. Exit 2 from the health check means investigate. Run the checker independently (e.g., Windows Task Scheduler); external alert delivery is not installed. The worker preserves source files, deduplicates identical batches/configuration, stores cases and publishes atomic reports and completion markers. Failed batches remain in the inbox and are retried; review and move them out manually after retaining evidence. No cross-batch correlation, service installation, automatic containment or proof of source coverage. Restrict filesystem permissions, use one worker per output directory, and enforce retention externally. See [release acceptance](docs/release-acceptance.md).
