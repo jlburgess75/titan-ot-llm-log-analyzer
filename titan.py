@@ -144,13 +144,15 @@ def analyze(data, fmt, protocol, approvals=(), window=30):
 def save_case(db, report):
     payload = canonical(report)
     case_id = digest(payload.encode())
-    with sqlite3.connect(db) as con:
+    from contextlib import closing
+    with closing(sqlite3.connect(db)) as con, con:
         con.execute("CREATE TABLE IF NOT EXISTS cases (id TEXT PRIMARY KEY, recorded_at TEXT NOT NULL, protocol TEXT NOT NULL, report TEXT NOT NULL)")
         con.execute("INSERT OR IGNORE INTO cases VALUES (?, ?, ?, ?)", (case_id, datetime.now(timezone.utc).isoformat(), report["protocol"], payload))
     return case_id
 
 def history(db, limit=100):
-    with sqlite3.connect(db) as con:
+    from contextlib import closing
+    with closing(sqlite3.connect(db)) as con:
         return [{"id": i, "recorded_at": t, **json.loads(p)} for i,t,p in con.execute("SELECT id,recorded_at,report FROM cases ORDER BY recorded_at DESC,id LIMIT ?", (limit,))]
 
 def explain(report):
@@ -188,6 +190,7 @@ def main():
     p.add_argument("--approvals", type=Path)
     p.add_argument("--window", type=int, default=30)
     p.add_argument("--out", type=Path, required=True, help="new output directory")
+    p.add_argument("--db", type=Path, help="optional persistent case database")
     a = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     try:
@@ -196,7 +199,7 @@ def main():
             raise ValueError("approvals must be an array")
         report = analyze(read(a.input), a.format, a.protocol, approvals, a.window)
         a.out.mkdir(parents=True, exist_ok=False)
-        case = save_case(a.out/"cases.sqlite",report)
+        case = save_case(a.db or a.out/"cases.sqlite",report)
         (a.out/"report.json").write_text(json.dumps(report,indent=2,allow_nan=False),encoding="utf-8")
         (a.out/"dashboard.html").write_text(dashboard(report),encoding="utf-8")
         (a.out/"summary.txt").write_text(explain(report),encoding="utf-8")
