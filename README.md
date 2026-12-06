@@ -1,40 +1,47 @@
-# TITAN OT LLM Log Analyzer
-
-## Deterministic Diagnostic Engine v0.1
-
+# TITAN Industrial Intelligence Platform — v0.6.0
 Owner: Jerald L. Burgess | Titan Tech Solutions
 
-Offline, standard-library Python prototype for evidence-based Modbus RTU diagnostics. No LLM, serial connection, live device access, or control action is implemented.
+An offline industrial diagnostic software prototype. Deterministic evidence is the source of truth; AI commentary is optional and never changes evidence. No live PLC, BACnet, Ignition, Splunk, or serial connection, and no automatic equipment control.
 
-**Objective:** Verify observed register changes independently of authorization records. **Business value:** reproducible commissioning and OT incident triage. **Threat model:** unexpected FC06 commands, missing or stale readback, misleading or incomplete telemetry. **Success:** reproducible synthetic findings and passing unit tests.
+## Objective and architecture
+Business value: reproducible OT incident triage, configuration-change verification and commissioning diagnostics. Threat model: unexpected register changes, missing/stale evidence, malformed logs, untrusted identity and approval records, misleading AI explanations.
 
-Architecture: lab telemetry -> normalized JSONL -> validation -> asset/time correlation -> technical diagnosis + independent approval matching -> JSON evidence -> future AI explanation.
+Exported telemetry -> format adapter -> validated normalized events -> deterministic Modbus correlation or point-sample analysis -> independent authorization result -> SQLite case storage -> JSON/HTML report -> optional local AI explanation. Owner: repository maintainer. Success: reproducible synthetic reports, all automated tests pass, then independent replay of authorized laboratory exports. Production use is blocked pending source, safety, security and operational validation.
 
-Source: [Modbus RTU Write Detection Lab](https://github.com/jlburgess75/ot-ics-modbus-rtu-write-detection-lab). Existing Splunk rule: `index=main modbus_rtu_write fc=6 | where reg=5`. This flags activity, not proof of unauthorized behavior. Potential ATT&CK ICS T0855 / T0831 context requires independent evidence.
-
-## Windows 11
-Install Python 3.11+ and download or clone this repository. Open PowerShell in the repository root.
+## Windows 11 quick start
+Install Python 3.11+ and Git, or download the ZIP from GitHub. In PowerShell:
 
 ```powershell
+git clone https://github.com/jlburgess75/titan-ot-llm-log-analyzer.git
+cd titan-ot-llm-log-analyzer
 py -3 --version
 py -3 -m unittest -v
-py -3 diagnostic.py synthetic_events.jsonl --approvals synthetic_approvals.json --output my_results.json
-Get-Content my_results.json
+New-Item -ItemType Directory -Force runs
+py -3 titan.py synthetic_events.jsonl --approvals synthetic_approvals.json --out runs/modbus --db runs/cases.sqlite
+py -3 titan.py fixtures/points.csv --format csv --protocol bacnet --out runs/bacnet --db runs/cases.sqlite
+py -3 titan.py fixtures/points.csv --format csv --protocol ignition --out runs/ignition --db runs/cases.sqlite
+Start-Process runs/modbus/dashboard.html
+py -3 case_history.py runs/cases.sqlite
 ```
 
-No third-party Python dependencies. Linux: replace py -3 with python3.
+Output directories must not already exist. Choose new names on subsequent runs. Linux: use python3 instead of py -3. Standard library only for core software.
 
-## Input contract
-Each JSONL event contains id, ts (timezone-aware ISO timestamp), bus, device, actor (claimed identity), unit (1–247), reg and value (0–65535), phase (baseline/write/verify), fc (3 for reads, 6 for writes), and status (ok/error/unknown). Approval JSON array contains id, bus, device, unit, reg, actor, value, start, end, decision (allow/deny). Approval matching does not authenticate actor identity or the approval source.
+## Optional local AI
+Install Ollama separately and provision an approved local model (not supplied). With the local server running, replace MODEL_NAME with the installed model name:
+```powershell
+py -3 local_ai.py runs/modbus/report.json --model MODEL_NAME --output runs/modbus/ai-commentary.json
+```
+Only localhost 127.0.0.1:11434 is addressed; proxy and redirects disabled. Model commentary is separate from the report and requires human review. Do not use cloud-backed models or submit sensitive production evidence. This interface has mocked tests; a real model has not been exercised here.
 
-Default 30-second correlation window; no crossing intervening writes. Same-time write evidence is ambiguous. Missing evidence is not a negative finding. Invalid input exits 2 with an error. Successful processing exits 0 and emits JSON with event counts and evidence IDs; zero writes is not proof of safety.
+## Inputs and outputs
+See [data contracts and validation](docs/platform.md). Supported formats: normalized JSONL, CSV, key=value lines, Splunk JSON lines with result objects. These are explicit export contracts, not universal vendor parsers. No phase, actor, or success status is guessed.
 
-## Response and validation
-Register-5 activity: review work order, asset identity, raw transaction evidence and change history. Denial match: escalate for human review, not automatic containment. Expected false positives: approved maintenance; false negatives: missing events, other function codes/registers, unobserved writes. Tune only after validating source coverage and clock alignment.
+Each run writes report.json, dashboard.html, summary.txt, llm_prompt.txt, complete.json and a case database (unless --db selects an existing persistent database). Completion marker written last; a missing marker indicates incomplete processing. Exit 0 means completed analysis, not safe equipment. Exit 2 means input or execution failure. Batch logs go to stderr. Coverage remains unknown even when samples arrive. The dashboard is static, not a live monitor.
 
-Synthetic replay is not a live attack. The original lab documents hardware activity; this module has not been validated against raw lab logs or Windows hardware. Local isolated Python execution of the original package passed 22 tests. GitHub CI is a separate validation gate. No heartbeat or streaming ingestion exists yet; batch event counts, exit codes and CI logs provide limited observability. Production deployment is not approved.
+## Detection and response
+Original [Modbus RTU Write Detection Lab](https://github.com/jlburgess75/ot-ics-modbus-rtu-write-detection-lab) uses `index=main modbus_rtu_write fc=6 | where reg=5`. A register-5 flag is independent of change verification and authorization. T0855 and T0831 are potential ATT&CK ICS contexts, not automatic technique attribution. Approved maintenance may trigger the rule; unobserved writes and other functions/registers can escape it. Review source coverage, timestamps, work orders and asset history. No automatic containment or control actions.
 
-## Roadmap
-Raw Splunk adapter and timestamp/coverage validation; replay authorized lab evidence; source authentication; historical cases; AI explanations; operational health checks and dashboards.
+## Validation
+Original 22 deterministic tests were rerun locally with matching source/test blob hashes and passed. New adapter, case, dashboard and mocked AI tests are added; GitHub Actions is configured for Windows/Linux and Python 3.11/3.13. New tests and CI outcomes must be independently observed before claiming a pass. Synthetic replay is not a live attack. See docs/validation.md for historical v0.1 evidence and docs/platform.md for remaining gates.
 
 Related portfolio: [OT SOC](https://github.com/jlburgess75/ot-ics-soc-detection-lab), [SOC](https://github.com/jlburgess75/soc-detection-lab), [Linux detection](https://github.com/jlburgess75/cysa-linux-attack-chain-splunk).
