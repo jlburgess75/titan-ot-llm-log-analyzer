@@ -22,3 +22,10 @@ jobs:
       - run: python titan.py fixtures/points.csv --format csv --protocol ignition --out ci-ignition --db ci-cases.sqlite
       - run: python case_history.py ci-cases.sqlite
       - run: python -c "import json, pathlib, sqlite3; r=json.load(open('ci-modbus/report.json')); assert r['input_event_count']==14 and len(r['findings'])==5; assert all(pathlib.Path(p,'complete.json').exists() for p in ('ci-modbus','ci-bacnet','ci-ignition')); assert sqlite3.connect('ci-cases.sqlite').execute('select count(*) from cases').fetchone()[0]==3"
+      - run: python acceptance.py --events 100000
+      - run: python -m compileall -q diagnostic.py titan.py monitor.py acceptance.py local_ai.py case_history.py
+      - run: python -c "from pathlib import Path; p=Path('ci-inbox'); p.mkdir(); (p/'batch.jsonl').write_bytes(Path('synthetic_events.jsonl').read_bytes())"
+      - run: python monitor.py --inbox ci-inbox --out ci-monitor --once
+      - run: python monitor.py --check ci-monitor/heartbeat.json
+      - run: python monitor.py --inbox ci-inbox --out ci-monitor --once
+      - run: python -c "import json; r=json.load(open('ci-monitor/heartbeat.json')); assert r['skipped']==1 and r['processed']==0"
