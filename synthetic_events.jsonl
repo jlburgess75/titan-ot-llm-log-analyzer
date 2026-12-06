@@ -1,0 +1,14 @@
+{"id":"1","ts":"2026-12-06T12:00:01Z","bus":"synthetic","device":"demo","actor":"operator","unit":1,"reg":5,"phase":"baseline","fc":3,"value":10,"status":"ok"}
+{"id":"2","ts":"2026-12-06T12:00:02Z","bus":"synthetic","device":"demo","actor":"operator","unit":1,"reg":5,"phase":"write","fc":6,"value":20,"status":"ok"}
+{"id":"3","ts":"2026-12-06T12:00:03Z","bus":"synthetic","device":"demo","actor":"operator","unit":1,"reg":5,"phase":"verify","fc":3,"value":20,"status":"ok"}
+{"id":"10","ts":"2026-12-06T12:00:10Z","bus":"synthetic","device":"demo","actor":"operator","unit":1,"reg":5,"phase":"baseline","fc":3,"value":10,"status":"ok"}
+{"id":"11","ts":"2026-12-06T12:00:11Z","bus":"synthetic","device":"demo","actor":"operator","unit":1,"reg":5,"phase":"write","fc":6,"value":30,"status":"ok"}
+{"id":"12","ts":"2026-12-06T12:00:12Z","bus":"synthetic","device":"demo","actor":"operator","unit":1,"reg":5,"phase":"verify","fc":3,"value":10,"status":"ok"}
+{"id":"20","ts":"2026-12-06T12:00:20Z","bus":"synthetic","device":"demo","actor":"operator","unit":1,"reg":5,"phase":"baseline","fc":3,"value":40,"status":"ok"}
+{"id":"21","ts":"2026-12-06T12:00:21Z","bus":"synthetic","device":"demo","actor":"operator","unit":1,"reg":5,"phase":"write","fc":6,"value":40,"status":"ok"}
+{"id":"22","ts":"2026-12-06T12:00:22Z","bus":"synthetic","device":"demo","actor":"operator","unit":1,"reg":5,"phase":"verify","fc":3,"value":40,"status":"ok"}
+{"id":"30","ts":"2026-12-06T12:00:30Z","bus":"synthetic","device":"demo","actor":"unknown","unit":1,"reg":5,"phase":"baseline","fc":3,"value":10,"status":"ok"}
+{"id":"31","ts":"2026-12-06T12:00:31Z","bus":"synthetic","device":"demo","actor":"unknown","unit":1,"reg":5,"phase":"write","fc":6,"value":50,"status":"ok"}
+{"id":"32","ts":"2026-12-06T12:00:32Z","bus":"synthetic","device":"demo","actor":"unknown","unit":1,"reg":5,"phase":"verify","fc":3,"value":50,"status":"ok"}
+{"id":"40","ts":"2026-12-06T12:00:40Z","bus":"synthetic","device":"demo","actor":"operator","unit":1,"reg":5,"phase":"baseline","fc":3,"value":10,"status":"ok"}
+{"id":"41","ts":"2026-12-06T12:00:41Z","bus":"synthetic","device":"demo","actor":"operator","unit":1,"reg":5,"phase":"write","fc":6,"value":60,"status":"ok"}
