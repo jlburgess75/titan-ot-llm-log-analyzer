@@ -17,3 +17,8 @@ jobs:
       - run: python -m unittest -v
       - run: python diagnostic.py synthetic_events.jsonl --approvals synthetic_approvals.json --output my_results.json
       - run: python -c "import json; r=json.load(open('my_results.json')); assert r['input_event_count']==14 and len(r['findings'])==5"
+      - run: python titan.py synthetic_events.jsonl --approvals synthetic_approvals.json --out ci-modbus --db ci-cases.sqlite
+      - run: python titan.py fixtures/points.csv --format csv --protocol bacnet --out ci-bacnet --db ci-cases.sqlite
+      - run: python titan.py fixtures/points.csv --format csv --protocol ignition --out ci-ignition --db ci-cases.sqlite
+      - run: python case_history.py ci-cases.sqlite
+      - run: python -c "import json, pathlib, sqlite3; r=json.load(open('ci-modbus/report.json')); assert r['input_event_count']==14 and len(r['findings'])==5; assert all(pathlib.Path(p,'complete.json').exists() for p in ('ci-modbus','ci-bacnet','ci-ignition')); assert sqlite3.connect('ci-cases.sqlite').execute('select count(*) from cases').fetchone()[0]==3"
