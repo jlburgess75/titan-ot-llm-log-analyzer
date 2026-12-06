@@ -4,3 +4,12 @@ __pycache__/
 .env
 .env.*
 my_results.json
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+runs/
+ci-*/
+output/
+local-data/
+ai-commentary.json
