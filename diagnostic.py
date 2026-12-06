@@ -2,7 +2,7 @@
 import argparse
 import json
 from datetime import datetime
-from collections import defaultdict
+from collections import defaultdict, Counter
 from pathlib import Path
 
 
@@ -58,21 +58,25 @@ def diagnose(events, approvals=(), window=30):
     results=[]
     for _, group in sorted(groups.items()):
         group.sort(key=lambda e:(timestamp(e['ts']), e['id']))
+        times = [timestamp(e['ts']) for e in group]
+        time_counts = Counter(times)
         for i,w in enumerate(group):
             if w['phase']!='write': continue
-            t=timestamp(w['ts'])
+            t=times[i]
             # Do not cross intervening writes or reuse stale evidence.
             before=[]; after=[]
-            for e in reversed(group[:i]):
+            for j in range(i-1,-1,-1):
+                e=group[j]
                 if e['phase']=='write': break
-                if (t-timestamp(e['ts'])).total_seconds()>window: break
+                if (t-times[j]).total_seconds()>window: break
                 if e['phase']=='baseline': before.append(e); break
-            for e in group[i+1:]:
+            for j in range(i+1,len(group)):
+                e=group[j]
                 if e['phase']=='write': break
-                if (timestamp(e['ts'])-t).total_seconds()>window: break
+                if (times[j]-t).total_seconds()>window: break
                 if e['phase']=='verify': after.append(e); break
             b=before[0] if before else None; v=after[0] if after else None
-            tied=any(e is not w and timestamp(e['ts'])==t for e in group)
+            tied=time_counts[t]>1 or any(time_counts[timestamp(e['ts'])]>1 for e in (b,v) if e is not None)
             if tied: outcome='ambiguous_order'
             elif w['status']!='ok': outcome='write_not_acknowledged'
             elif not v or v['status']!='ok': outcome='verification_missing_or_failed'
