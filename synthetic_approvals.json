@@ -1,0 +1,26 @@
+[
+  {
+    "id": "A1",
+    "bus": "synthetic",
+    "device": "demo",
+    "actor": "operator",
+    "unit": 1,
+    "reg": 5,
+    "value": 20,
+    "start": "2026-12-06T12:00:00Z",
+    "end": "2026-12-06T12:01:00Z",
+    "decision": "allow"
+  },
+  {
+    "id": "A2",
+    "bus": "synthetic",
+    "device": "demo",
+    "actor": "unknown",
+    "unit": 1,
+    "reg": 5,
+    "value": 50,
+    "start": "2026-12-06T12:00:00Z",
+    "end": "2026-12-06T12:01:00Z",
+    "decision": "deny"
+  }
+]
